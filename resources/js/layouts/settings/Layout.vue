@@ -1,0 +1,115 @@
+<script setup lang="ts">
+import Container from '@/components/Container.vue';
+import Heading from '@/components/Heading.vue';
+import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
+import { toUrl, urlIsActive } from '@/lib/utils';
+import { edit as editAppearance } from '@/routes/appearance';
+import { edit as editProfile } from '@/routes/profile';
+import { show } from '@/routes/two-factor';
+import { edit as editPassword } from '@/routes/user-password';
+import { type NavItem } from '@/types';
+import { Link } from '@inertiajs/vue3';
+
+import { useGeneralStore } from '@/stores';
+import { storeToRefs } from 'pinia';
+const useGeneral = useGeneralStore();
+const { animate } = storeToRefs(useGeneral);
+
+const sidebarNavItems: NavItem[] = [
+    {
+        title: 'Profile',
+        href: editProfile().url,
+    },
+    {
+        title: 'Password',
+        href: editPassword().url,
+    },
+    {
+        title: 'Two-Factor Auth',
+        href: show().url,
+    },
+    {
+        title: 'Appearance',
+        href: editAppearance().url,
+    },
+];
+
+const currentPath = typeof window !== undefined ? window.location.pathname : '';
+</script>
+
+<template>
+    <!-- <Card> -->
+    <transition name="page" mode="out-in" appear>
+        <div v-if="animate">
+            <Container>
+                <div class="px-4 py-6">
+                    <Heading
+                        title="Settings"
+                        description="Manage your profile and account settings"
+                    />
+
+                    <div class="flex flex-col lg:flex-row lg:space-x-12">
+                        <aside class="w-full max-w-xl lg:w-48">
+                            <nav class="flex flex-col space-y-1 space-x-0">
+                                <Button
+                                    v-for="item in sidebarNavItems"
+                                    :key="toUrl(item.href)"
+                                    variant="ghost"
+                                    :class="[
+                                        'w-full justify-start',
+                                        {
+                                            'bg-muted': urlIsActive(
+                                                item.href,
+                                                currentPath,
+                                            ),
+                                        },
+                                    ]"
+                                    as-child
+                                >
+                                    <Link
+                                        :href="item.href"
+                                        @click="animate = false"
+                                    >
+                                        <component
+                                            :is="item.icon"
+                                            class="h-4 w-4"
+                                        />
+                                        {{ item.title }}
+                                    </Link>
+                                </Button>
+                            </nav>
+                        </aside>
+
+                        <Separator class="my-6 lg:hidden" />
+
+                        <div class="flex-1 md:max-w-2xl">
+                            <section class="max-w-xl space-y-12">
+                                <slot />
+                            </section>
+                        </div>
+                    </div>
+                </div>
+            </Container>
+        </div>
+    </transition>
+    <!-- </Card> -->
+</template>
+
+<style scoped>
+/* durations and timing functions.*/
+.page-enter-active,
+.page-leave-active {
+    transition: all 0.8s;
+}
+
+.page-enter-from {
+    transform: translateY(40px);
+    opacity: 0;
+}
+
+.page-leave-to {
+    opacity: 0;
+    transform: translateY(-70px);
+}
+</style>
